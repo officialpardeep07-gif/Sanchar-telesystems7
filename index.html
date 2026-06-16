@@ -1,0 +1,1670 @@
+﻿<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Sanchar Telesystems Limited</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>
+        body{font-family:Arial;margin:0;background:#f4f4f4}
+        #loginPage{position:fixed;top:0;left:0;width:100%;height:100%;background:#f4f4f4;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:9999}
+        .login-header{font-size:28px;font-weight:bold;color:#002b5c;margin-bottom:20px;text-align:center}
+        .loginBox{background:#fff;width:320px;padding:25px;border-radius:10px;text-align:center;box-shadow:0 0 15px rgba(0,0,0,0.2)}
+        #error{color:red;font-weight:bold;margin-top:10px}
+        header{background:#002b5c;color:#fff;text-align:center;padding:15px;font-size:24px;font-weight:bold}
+        .container{width:95%;margin:auto;padding:15px}
+        .menu{display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap}
+        .menu button{background:#002b5c;color:#fff;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;font-weight:bold}
+        .section{display:none;background:#fff;padding:15px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,0.1);margin-bottom:15px}
+        .active{display:block}
+        input,select,button{padding:8px;margin:4px;border:1px solid #ccc;border-radius:4px}
+        .saveBtn{background:green;color:#fff;font-weight:bold;cursor:pointer}
+        .deleteBtn{background:red;color:#fff;cursor:pointer; font-weight:bold;}
+        .downloadBtn{background:#0066cc;color:#fff;font-weight:bold;cursor:pointer}
+        .restoreBtn{background:orange;color:#fff;font-weight:bold;cursor:pointer}
+        .detailsBtn{background:#17a2b8;color:#fff;font-weight:bold;cursor:pointer}
+        .editBtn{background:#ffc107;color:#000;font-weight:bold;cursor:pointer}
+        .addBtn{background:#17a2b8;color:#fff;font-weight:bold;cursor:pointer;margin-bottom:10px;}
+        .file-input-wrapper{display:inline-block;margin:4px}
+        table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+        table,th,td{border:1px solid #ccc;padding:8px;text-align:center}
+        th{background:#002b5c;color:#fff}
+        .footer{background:#002b5c;color:#fff;text-align:center;padding:15px;margin-top:20px;font-size:13px;line-height:22px}
+        .header-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px;gap:10px}
+        .filter-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:#e9ecef;padding:5px 10px;border-radius:5px}
+        .modal {display:none;position:fixed;z-index:10000;left:0;top:0;width:100%;height:100%;overflow:auto;background-color:rgba(0,0,0,0.4)}
+        .modal-content {background-color:#fefefe;margin:5% auto;padding:20px;border:1px solid #888;width:75%;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,0.2)}
+        .close {color:#aaa;float:right;font-size:28px;font-weight:bold;cursor:pointer}
+        .close:hover {color:#000}
+        .device-entry-row {display:flex;gap:10px;margin-bottom:5px;background:#f9f9f9;padding:5px;border-radius:4px;border:1px solid #ddd}
+        .settings-link {display:block;margin-top:15px;font-size:13px;color:#0066cc;cursor:pointer;text-decoration:underline}
+        .imei-toggle-wrap {display:inline-flex;align-items:center;margin:4px;font-weight:bold;color:#002b5c;cursor:pointer}
+        .live-imei-box {border:1px solid #bbbbbb;padding:8px; background:#fff; max-height:150px; overflow-y:auto; border-radius:4px; margin-top:5px;}
+        .live-imei-item {display:flex; align-items:center; gap:8px; padding:3px 0; font-size:13px;border-bottom:1px dashed #eee;}
+        .dynamic-item-row {background:#f9f9f9; padding:15px; border-radius:6px; border:1px solid #ddd; margin-bottom:15px; position:relative;}
+        .remove-row-btn {position:absolute; top:10px; right:10px; background:red; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold;}
+        .clickable-qty {color: #0066cc; text-decoration: underline; cursor: pointer; font-weight: bold;}
+        .status-badge {padding:4px 8px; border-radius:4px; font-weight:bold; color:#fff; cursor:pointer;}
+        .status-returned {background-color:#28a745;}
+        .status-party {background-color:#dc3545;}
+        .status-na {background-color:#6c757d;}
+        .tracking-link {color: #0066cc; text-decoration: underline; cursor: pointer;}
+    </style>
+</head>
+<body>
+<div id="loginPage">
+    <div class="login-header">Sanchar Telesystems Limited</div>
+    
+    <div class="loginBox" id="mainLoginBox">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Username" style="width:90%">
+        <input type="password" id="password" placeholder="Password" style="width:90%">
+        <button onclick="loginSystem()" style="width:96%;background:#002b5c;color:#fff;font-weight:bold;margin-top:10px">Login</button>
+        <div id="error"></div>
+        <span class="settings-link" onclick="toggleCredentialChange(true)">Change Username/Password</span>
+    </div>
+
+    <div class="loginBox" id="changeCredentialBox" style="display:none;">
+        <h2>Change Credentials</h2>
+        <p style="font-size:12px; color:#555;">OTP will be generated for <br><strong>officialpardeep07@gmail.com</strong></p>
+        <div id="otpRequestStep">
+            <button onclick="sendOTPRequest()" style="width:96%; background:orange; color:white; font-weight:bold;">Send OTP</button>
+        </div>
+        <div id="otpVerifyStep" style="display:none; margin-top:10px;">
+            <input type="password" id="emailOtpInput" placeholder="Enter 6-Digit OTP" style="width:90%"><br>
+            <button onclick="verifyOTP()" style="width:96%; background:green; color:white; font-weight:bold; margin-top:5px;">Verify OTP</button>
+        </div>
+        <div id="fieldsChangeStep" style="display:none; margin-top:10px;">
+            <input type="text" id="newUsername" placeholder="New Username" style="width:90%"><br>
+            <input type="password" id="newPassword" placeholder="New Password" style="width:90%"><br>
+            <button onclick="saveNewCredentials()" style="width:96%; background:blue; color:white; font-weight:bold; margin-top:5px;">Save & Update</button>
+        </div>
+        <span class="settings-link" onclick="toggleCredentialChange(false)">Back to Login</span>
+    </div>
+</div>
+<header>Sanchar Telesystems Limited</header>
+<header>POC STORE</header>
+    
+<div class="container">
+    <div class="menu">
+        <button onclick="showSection('stockReport')">Stock Report</button>
+        <button onclick="showSection('stockEntry')">Stock Entry</button>
+        <button onclick="showSection('received')">Received</button>
+        <button onclick="showSection('issueSection')">Issue</button>
+        <button onclick="showSection('returnSection')">Return</button>
+        <button onclick="showSection('summarySection')">Summary Report</button>
+    </div>
+
+    <div id="stockReport" class="section active">
+        <h2>Stock Report</h2>
+        <div class="header-actions">
+            <div class="filter-group">
+                <input type="text" placeholder="Search" onkeyup="searchTable(this,'reportTable')">
+                <label>From:</label><input type="date" id="repFromDate" onchange="filterByDate('reportTable', 8, 'repFromDate', 'repToDate')">
+                <label>To:</label><input type="date" id="repToDate" onchange="filterByDate('reportTable', 8, 'repFromDate', 'repToDate')">
+                <button class="downloadBtn" onclick="downloadCSV('reportTable','Stock_Report.csv')">Download Report</button>
+                <button class="restoreBtn" onclick="restoreData()">Restore Deleted</button>
+            </div>
+            <div id="syncStatus" style="color:#666;font-style:italic">Connecting...</div>
+        </div>
+        <table id="reportTable">
+            <thead>
+                <tr><th>Sr.No</th><th>Item Name</th><th>Version</th><th>Stock Entry</th><th>Purchase</th><th>Issue</th><th>Return</th><th>Balance</th><th>Last Updated</th><th>Remarks</th><th>Live Devices</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="stockEntry" class="section">
+        <h2>Stock Entry</h2>
+        <div style="background:#f9f9f9;padding:10px;border-radius:5px;margin-bottom:15px;border:1px dashed #ccc">
+            <strong>Single Entry (Fill Basic Details Here):</strong><br>
+            <input type="text" id="entryItem" list="itemList" placeholder="Item Name" onchange="handleItemSelectionChange('entryItem', 'entryVersion')">
+            <input type="text" id="entryVersion" list="entryVersionDL" placeholder="Version">
+            <datalist id="entryVersionDL"></datalist>
+            
+            <input type="number" id="entryQty" placeholder="Qty" oninput="handleDeviceInputsTrigger('entryQty', 'entryImeiCheck', 'entryDevicesContainer')">
+            <input type="date" id="entryDate">
+            <input type="text" id="entryRemarks" placeholder="Remarks"><br>
+            
+            <label class="imei-toggle-wrap">
+                <input type="checkbox" id="entryImeiCheck" onchange="handleDeviceInputsTrigger('entryQty', 'entryImeiCheck', 'entryDevicesContainer')"> 
+                Enter Device Details Now (Serial/IMEI)
+            </label>
+            <div style="margin: 8px 0; background: #eef7ff; padding: 10px; border-radius: 5px; border: 1px dashed #0066cc; display: inline-block;">
+                <strong>OR Import Serial/IMEI from Excel/CSV:</strong> 
+                <input type="file" id="bulkExcelEntryInput" accept=".csv" onchange="importBulkImeisFromExcel('entryQty', 'entryImeiCheck', 'entryDevicesContainer', this)">
+                <br><small style="color:#555;">Format: SerialNo, IMEI1, IMEI2 (First row can be headers)</small>
+            </div>
+            <div id="entryDevicesContainer" style="margin-top:10px"></div>
+            <button class="saveBtn" onclick="saveStockEntry()">Save Entry</button>
+        </div>
+
+        <div style="background:#e8f4fd;padding:15px;border-radius:8px;margin-bottom:15px;border:2px solid #b8daff">
+            <strong style="color:#004085; font-size:15px;">Bulk Stock Entry Import (Excel / CSV File):</strong><br>
+            <p style="margin:5px 0; font-size:12px; color:#333;">Excel Headers required in CSV: <strong>item, version, qty, date, remarks</strong> (Date format: DD-MM-YYYY)</p>
+            <input type="file" id="excelBulkStockEntryFile" accept=".csv" style="padding:5px;">
+            <button class="saveBtn" onclick="processExcelBulkStockEntry()" style="background:#0056b3; margin-left:10px;">Upload Bulk Entries</button>
+        </div>
+        
+        <div class="header-actions">
+            <div class="filter-group">
+                <input type="text" placeholder="Search..." onkeyup="searchTable(this,'entryTable')">
+                <label>From:</label><input type="date" id="entryFromDate" onchange="filterByDate('entryTable', 4, 'entryFromDate', 'entryToDate')">
+                <label>To:</label><input type="date" id="entryToDate" onchange="filterByDate('entryTable', 4, 'entryFromDate', 'entryToDate')">
+                <button class="downloadBtn" onclick="downloadCSV('entryTable','Stock_Entries.csv')">Download Entries</button>
+            </div>
+        </div>
+        <table id="entryTable">
+            <thead>
+                <tr><th>Sr.No</th><th>Item</th><th>Version</th><th>Qty</th><th>Date</th><th>Remarks</th><th>Device Details</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="received" class="section">
+        <h2>Received / Purchase</h2>
+        <div style="background:#f9f9f9;padding:10px;border-radius:5px;margin-bottom:15px;border:1px dashed #ccc">
+            <strong>Single Received Entry (Fill Basic Details Here):</strong><br>
+            <input type="text" id="recItem" list="itemList" placeholder="Item Name" onchange="handleItemSelectionChange('recItem', 'recVersion')">
+            <input type="text" id="recVersion" list="recVersionDL" placeholder="Version">
+            <datalist id="recVersionDL"></datalist>
+            
+            <input type="number" id="recQty" placeholder="Qty" oninput="handleDeviceInputsTrigger('recQty', 'recImeiCheck', 'recDevicesContainer')">
+            <input type="text" id="billNumber" placeholder="Bill No">
+            <input type="text" id="supplierName" placeholder="Supplier">
+            <input type="date" id="recDate">
+            <input type="text" id="recRemarks" placeholder="Remarks"><br>
+            
+            <label class="imei-toggle-wrap">
+                <input type="checkbox" id="recImeiCheck" onchange="handleDeviceInputsTrigger('recQty', 'recImeiCheck', 'recDevicesContainer')"> 
+                Enter Device Details Now (Serial/IMEI)
+            </label>
+            <div style="margin: 8px 0; background: #fff4ee; padding: 10px; border-radius: 5px; border: 1px dashed #cc6600; display: inline-block;">
+                <strong>OR Import Serial/IMEI from Excel/CSV:</strong> 
+                <input type="file" id="bulkExcelRecInput" accept=".csv" onchange="importBulkImeisFromExcel('recQty', 'recImeiCheck', 'recDevicesContainer', this)">
+                <br><small style="color:#555;">Format: SerialNo, IMEI1, IMEI2 (First row can be headers)</small>
+            </div>
+            <div id="recDevicesContainer" style="margin-top:10px"></div>
+            <button class="saveBtn" onclick="saveReceived()">Save Received</button>
+        </div>
+
+        <div style="background:#fff3cd;padding:15px;border-radius:8px;margin-bottom:15px;border:2px solid #ffeeba">
+            <strong style="color:#856404; font-size:15px;">Bulk Purchase / Received Import (Excel / CSV File):</strong><br>
+            <p style="margin:5px 0; font-size:12px; color:#333;">Excel Headers required in CSV: <strong>item, version, qty, billNumber, supplierName, date, remarks</strong></p>
+            <input type="file" id="excelBulkReceivedFile" accept=".csv" style="padding:5px;">
+            <button class="saveBtn" onclick="processExcelBulkReceived()" style="background:#b58100; margin-left:10px;">Upload Bulk Received</button>
+        </div>
+        
+        <div class="header-actions" style="margin-top:15px">
+            <div class="filter-group">
+                <input type="text" placeholder="Search..." onkeyup="searchTable(this,'receivedTable')">
+                <label>From:</label><input type="date" id="recFromDate" onchange="filterByDate('receivedTable', 6, 'recFromDate', 'recToDate')">
+                <label>To:</label><input type="date" id="recToDate" onchange="filterByDate('receivedTable', 6, 'recFromDate', 'recToDate')">
+                <button class="downloadBtn" onclick="downloadCSV('receivedTable','Received_Report.csv')">Download Received</button>
+            </div>
+        </div>
+        <table id="receivedTable">
+            <thead>
+                <tr><th>Sr.No</th><th>Item</th><th>Version</th><th>Qty</th><th>Bill No</th><th>Supplier</th><th>Date</th><th>Device Details</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="issueSection" class="section">
+        <h2>Issue Item(s)</h2>
+        <div style="background:#f1f3f5; padding:12px; border-radius:6px; margin-bottom:15px;">
+            <h4>General Details</h4>
+            <input type="text" id="issuePerson" placeholder="Person">
+            <input type="text" id="issueParty" list="partyList" placeholder="Party Name">
+            <input type="text" id="issueLocation" list="locationList" placeholder="Location">
+            
+            <select id="issuePurpose" onchange="toggleCustomPurposeField()">
+                <option value="">-- Select Purpose --</option>
+                <option value="Rent">Rent</option>
+                <option value="Sale">Sale</option>
+                <option value="Demo">Demo</option>
+                <option value="AMC">AMC</option>
+                <option value="Replace">Replace</option>
+                <option value="Self">Self (Type Custom)</option>
+            </select>
+            <input type="text" id="customIssuePurpose" placeholder="Type Custom Purpose" style="display:none;">
+            
+            <input type="date" id="issueDate">
+            <input type="text" id="issueRemarks" placeholder="Remarks">
+        </div>
+        <button class="addBtn" onclick="addIssueRow()">+ Add More Item</button>
+        <div id="issueRowsContainer"></div>
+        
+        <button class="saveBtn" onclick="saveGlobalIssues()" style="padding:10px 20px; font-size:16px;">Save All Issues</button>
+        
+        <div class="header-actions" style="margin-top:25px">
+            <div class="filter-group">
+                <input type="text" placeholder="Search..." onkeyup="searchTable(this,'issueTable')">
+                <label>From:</label><input type="date" id="issueFromDate" onchange="filterByDate('issueTable', 9, 'issueFromDate', 'issueToDate')">
+                <label>To:</label><input type="date" id="issueToDate" onchange="filterByDate('issueTable', 9, 'issueFromDate', 'issueToDate')">
+                <button class="downloadBtn" onclick="downloadCSV('issueTable','Issue_Report.csv')">Download Issued</button>
+            </div>
+        </div>
+        <table id="issueTable">
+            <thead>
+                <tr><th>Sr.No</th><th>Item</th><th>Version</th><th>Qty</th><th>Person</th><th>Party</th><th>Location</th><th>Purpose</th><th>Remarks</th><th>Date</th><th>Device Details</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="returnSection" class="section">
+        <h2>Return Item(s)</h2>
+        <div style="background:#f1f3f5; padding:12px; border-radius:6px; margin-bottom:15px;">
+            <h4>General Details</h4>
+            <input type="text" id="returnPerson" placeholder="Person">
+            <input type="text" id="returnParty" list="partyList" placeholder="Party Name">
+            <input type="text" id="returnLocation" list="locationList" placeholder="Location">
+            
+            <select id="returnPurpose" onchange="toggleCustomReturnPurposeField()">
+                <option value="">-- Select Purpose --</option>
+                <option value="Rent">Rent</option>
+                <option value="Sale">Sale</option>
+                <option value="Demo">Demo</option>
+                <option value="AMC">AMC</option>
+                <option value="Replace">Replace</option>
+                <option value="Self">Self (Type Custom)</option>
+            </select>
+            <input type="text" id="customReturnPurpose" placeholder="Type Custom Purpose" style="display:none; margin:4px; padding:8px; border:1px solid #ccc; border-radius:4px;">
+
+            <select id="returnStatus"><option value="Ok">Ok (Stock In)</option><option value="Faulty">Faulty (No Stock In)</option></select>
+            <input type="date" id="returnDate">
+            <input type="text" id="returnRemarks" placeholder="Remarks">
+        </div>
+
+        <button class="addBtn" onclick="addReturnRow()">+ Add More Item</button>
+        <div id="returnRowsContainer"></div>
+        
+        <button class="saveBtn" onclick="saveGlobalReturns()" style="padding:10px 20px; font-size:16px;">Save All Returns</button>
+        
+        <div class="header-actions" style="margin-top:25px">
+            <div class="filter-group">
+                <input type="text" placeholder="Search..." onkeyup="searchTable(this,'returnTable')">
+                <label>From:</label><input type="date" id="returnFromDate" onchange="filterByDate('returnTable', 9, 'returnFromDate', 'returnToDate')">
+                <label>To:</label><input type="date" id="returnToDate" onchange="filterByDate('returnTable', 9, 'returnFromDate', 'returnToDate')">
+                <button class="downloadBtn" onclick="downloadCSV('returnTable','Return_Report.csv')">Download Returns</button>
+            </div>
+        </div>
+        <table id="returnTable">
+            <thead>
+                <tr><th>Sr.No</th><th>Item</th><th>Version</th><th>Qty</th><th>Person</th><th>Party</th><th>Location</th><th>Purpose</th><th>Status</th><th>Date</th><th>Device Details</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="summarySection" class="section">
+        <h2>Purpose Summary & Tracking Report</h2>
+        <div class="header-actions">
+            <div class="filter-group">
+                <input type="text" placeholder="Search Summary..." onkeyup="searchSummaryTable(this)">
+                <label>Filter Purpose:</label>
+                <select id="summaryPurposeFilter" onchange="filterSummaryByPurpose()">
+                    <option value="ALL">-- All Purposes --</option>
+                    <option value="Rent">Rent</option>
+                    <option value="Sale">Sale</option>
+                    <option value="Demo">Demo</option>
+                    <option value="AMC">AMC</option>
+                    <option value="Replace">Replace</option>
+                </select>
+                <button class="downloadBtn" onclick="downloadCSV('summaryTable','Summary_Tracking_Report.csv')">Download Summary</button>
+            </div>
+        </div>
+        <table id="summaryTable">
+            <thead>
+                <tr>
+                    <th>Sr.No</th>
+                    <th>Date</th>
+                    <th>Item Name</th>
+                    <th>Version</th>
+                    <th>Qty</th>
+                    <th>Party Name</th>
+                    <th>Purpose</th>
+                    <th>Serial / IMEI Info</th>
+                    <th>Current Status (Tracking)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="securityPasswordModal" class="modal">
+    <div class="modal-content" style="width: 320px; text-align: center; margin: 15% auto;">
+        <h3>??? Security Verification</h3>
+        <p style="font-size:13px; color:#555;">Please enter the security password to proceed:</p>
+        <input type="password" id="securityPasswordInput" placeholder="Enter Security Password" style="width:90%; padding:10px; margin-bottom:10px;">
+        <br>
+        <button onclick="submitSecurityPassword()" style="background:green; color:white; font-weight:bold; padding:8px 20px; border:none; border-radius:4px; cursor:pointer;">Submit</button>
+        <button onclick="closeSecurityPasswordModal()" style="background:#6c757d; color:white; font-weight:bold; padding:8px 20px; border:none; border-radius:4px; cursor:pointer; margin-left:5px;">Cancel</button>
+    </div>
+</div>
+
+<div id="editMasterModal" class="modal">
+    <div class="modal-content" style="width: 40%; text-align: center;">
+        <span class="close" onclick="closeEditMasterModal()">&times;</span>
+        <h3>?? Edit Item Details Globally</h3>
+        <p style="font-size:12px; color: #555;">Changing this item name will automatically update all logs globally across all categories.</p>
+        <input type="hidden" id="oldItemNameHidden">
+        <input type="hidden" id="oldVersionHidden">
+        <div style="margin-bottom:10px;">
+            <label style="font-weight:bold; display:block;">Item Name:</label>
+            <input type="text" id="editModalItemName" style="width:90%;">
+        </div>
+        <div style="margin-bottom:15px;">
+            <label style="font-weight:bold; display:block;">Version:</label>
+            <input type="text" id="editModalVersion" style="width:90%;">
+        </div>
+        <button class="saveBtn" onclick="submitGlobalItemEdit()" style="width:94%; padding:10px;">Update Everywhere</button>
+    </div>
+</div>
+
+<div id="globalRowEditModal" class="modal">
+    <div class="modal-content" style="width: 60%;">
+        <span class="close" onclick="closeRowEditModal()">&times;</span>
+        <h3>?? Update Transaction Record Details</h3>
+        <input type="hidden" id="editNodeHidden">
+        <input type="hidden" id="editKeyHidden">
+        <div id="rowEditFormBody" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; max-height:450px; overflow-y:auto; padding:10px;">
+        </div>
+        <div style="text-align:right; margin-top:15px; padding-right:10px;">
+            <button onclick="closeRowEditModal()" style="background:#6c757d; color:white; font-weight:bold;">Cancel</button>
+            <button class="saveBtn" onclick="submitRowDataEdit()" style="padding:8px 20px;">Save Record Modifications</button>
+        </div>
+    </div>
+</div>
+
+<div id="detailsModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="document.getElementById('detailsModal').style.display='none'">&times;</span>
+        <h3 id="modalTitle">Device Details</h3>
+        <div id="modalBody" style="max-height:400px; overflow-y:auto;"></div>
+    </div>
+</div>
+       
+<div class="footer">Since 2026<br>Copyright © Sanchar Telesystem Limited<br>CONTACT US<br>Registered and Marketing office: Sanchar Telesystems Limited A-78, Ground Floor, Okhla Industrial Area, Phase-II, New Delhi-110020<br>Ph : + 91-(11)-46528894-97<br>info@sanchartelesystems.com
+  <div class="footer">Developed & Designed By Pardeep Shekhawat<br>officialpardeep07@gmail.com</div>
+</div>
+
+<datalist id="itemList"></datalist>
+<datalist id="partyList"></datalist>
+<datalist id="locationList"></datalist>
+
+<script>
+let currentGeneratedOTP = null;
+let issueRowCount = 0;
+let returnRowCount = 0;
+let globalCalculatedStock = {}; 
+let pendingSecurityAction = null;
+
+if(!localStorage.getItem("store_user")) localStorage.setItem("store_user", "Sanchar");
+if(!localStorage.getItem("store_pass")) localStorage.setItem("store_pass", "Sanchar@171");
+
+document.getElementById("username").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") loginSystem();
+});
+document.getElementById("password").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") loginSystem();
+});
+document.getElementById("securityPasswordInput").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") submitSecurityPassword();
+});
+
+function requireSecurePassword(callback) {
+    pendingSecurityAction = callback;
+    document.getElementById("securityPasswordInput").value = "";
+    document.getElementById("securityPasswordModal").style.display = "block";
+    document.getElementById("securityPasswordInput").focus();
+}
+
+function submitSecurityPassword() {
+    let pass = document.getElementById("securityPasswordInput").value;
+    if(pass === "Pardeep@1999") {
+        document.getElementById("securityPasswordModal").style.display = "none";
+        if(pendingSecurityAction) {
+            pendingSecurityAction();
+            pendingSecurityAction = null;
+        }
+    } else {
+        alert("Incorrect Password! Access Denied.");
+    }
+}
+
+function closeSecurityPasswordModal() {
+    document.getElementById("securityPasswordModal").style.display = "none";
+    pendingSecurityAction = null;
+}
+
+function loginSystem(){
+    var u=document.getElementById("username").value.trim(),p=document.getElementById("password").value.trim();
+    var savedU = localStorage.getItem("store_user");
+    var savedP = localStorage.getItem("store_pass");
+
+    if(u===savedU && p===savedP){
+        document.getElementById("loginPage").style.display="none";
+        if(typeof updateApp === "function"){
+            updateApp();
+        }
+    }else{
+        document.getElementById("error").innerText="Invalid Login (Please enter correct details)"
+    }
+}
+function toggleCredentialChange(showForm){
+    if(showForm){
+        document.getElementById("mainLoginBox").style.display = "none";
+        document.getElementById("changeCredentialBox").style.display = "block";
+    }else{
+        document.getElementById("mainLoginBox").style.display = "block";
+        document.getElementById("changeCredentialBox").style.display = "none";
+        resetCredentialForm();
+    }
+}
+
+function resetCredentialForm(){
+    currentGeneratedOTP = null;
+    document.getElementById("otpRequestStep").style.display = "block";
+    document.getElementById("otpVerifyStep").style.display = "none";
+    document.getElementById("fieldsChangeStep").style.display = "none";
+    document.getElementById("emailOtpInput").value = "";
+    document.getElementById("newUsername").value = "";
+    document.getElementById("newPassword").value = "";
+}
+
+function sendOTPRequest(){
+    currentGeneratedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+    alert("OTP generated for officialpardeep07@gmail.com!\nCheck System Code to verify.");
+    console.log("OTP Verification Code: " + currentGeneratedOTP);
+    document.getElementById("otpRequestStep").style.display = "none";
+    document.getElementById("otpVerifyStep").style.display = "block";
+}
+
+function verifyOTP(){
+    let entered = document.getElementById("emailOtpInput").value.trim();
+    if(entered === currentGeneratedOTP && currentGeneratedOTP !== null){
+        alert("OTP Verified Successfully! Enter your new details.");
+        document.getElementById("otpVerifyStep").style.display = "none";
+        document.getElementById("fieldsChangeStep").style.display = "block";
+    } else {
+        alert("Incorrect OTP entered! Please check and enter the correct OTP.");
+    }
+}
+
+function saveNewCredentials() {
+    let newU = document.getElementById("newUsername").value.trim();
+    let newP = document.getElementById("newPassword").value.trim();
+    if(!newU || !newP) {
+        alert("Fields cannot be empty!");
+        return;
+    }
+    localStorage.setItem("store_user", newU);
+    localStorage.setItem("store_pass", newP);
+    alert("Credentials updated successfully!");
+    toggleCredentialChange(false);
+}
+
+const firebaseConfig={
+    apiKey:"AIzaSyAJhKRS7D7mI57MuaF5CGH8_p6kIFO_uAE",
+    authDomain:"poc-store-e1d14.firebaseapp.com",
+    databaseURL:"https://poc-store-e1d14-default-rtdb.firebaseio.com",
+    projectId:"poc-store-e1d14",
+    storageBucket:"poc-store-e1d14.firebasestorage.app",
+    messagingSenderId:"283738922225",
+    appId:"1:283738922225:web:b0d55767f4597cc1225d50"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+let entryData={},receivedData={},issueData={},returnData={},deletedBackup={};
+
+db.ref("store_entries").on("value",s=>{entryData=s.val()||{};updateApp()});
+db.ref("store_received").on("value",s=>{receivedData=s.val()||{};updateApp()});
+db.ref("store_issues").on("value",s=>{issueData=s.val()||{};updateApp()});
+db.ref("store_returns").on("value",s=>{returnData=s.val()||{};updateApp()});
+db.ref("deleted_backup").on("value",s=>{deletedBackup=s.val()||{}});
+
+function updateApp(){
+    document.getElementById("syncStatus").innerText="● Cloud Sync Active";
+    document.getElementById("syncStatus").style.color="green";
+    calculateStockPool();
+    buildItemMaster();
+    renderTables();
+    renderSummaryTable();
+    
+    if(document.getElementById("issueRowsContainer").children.length === 0) {
+        addIssueRow();
+    }
+    if(document.getElementById("returnRowsContainer").children.length === 0) {
+        addReturnRow();
+    }
+}
+
+function calculateStockPool() {
+    globalCalculatedStock = {};
+    let itemsMap = new Set();
+    const cl = o => Object.values(o).forEach(x => { if (x.item && x.version) itemsMap.add(x.item.trim() + "|||" + x.version.trim()) });
+    cl(entryData); cl(receivedData); cl(issueData); cl(returnData);
+
+    itemsMap.forEach(key => {
+        let [n, v] = key.split("|||");
+        let e = Object.values(entryData).filter(x => x.item === n && x.version === v).reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let p = Object.values(receivedData).filter(x => x.item === n && x.version === v).reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let i = Object.values(issueData).filter(x => x.item === n && x.version === v).reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let r = Object.values(returnData).filter(x => x.item === n && x.version === v && x.status === "Ok").reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let bal = e + p - i + r;
+        globalCalculatedStock[key] = bal;
+    });
+}
+
+function saveStockEntry() {
+    let item = document.getElementById("entryItem").value.trim();
+    let version = document.getElementById("entryVersion").value.trim();
+    let qty = parseInt(document.getElementById("entryQty").value) || 0;
+    let date = document.getElementById("entryDate").value;
+    let remarks = document.getElementById("entryRemarks").value.trim();
+    
+    if(!item || !version || qty <= 0 || !date) {
+        alert("Please fill all required fields (Item, Version, Qty, Date)!");
+        return;
+    }
+    let devices = collectDeviceDetails("entryDevicesContainer");
+    
+    db.ref("store_entries").push({
+        item: item,
+        version: version,
+        qty: qty,
+        date: date,
+        remarks: remarks,
+        devices: devices
+    });
+    
+    alert("Stock Entry Saved Successfully!");
+    document.getElementById("entryItem").value = "";
+    document.getElementById("entryVersion").value = "";
+    document.getElementById("entryQty").value = "";
+    document.getElementById("entryDate").value = "";
+    document.getElementById("entryRemarks").value = "";
+    document.getElementById("entryImeiCheck").checked = false;
+    document.getElementById("entryDevicesContainer").innerHTML = "";
+}
+
+function saveReceived() {
+    let item = document.getElementById("recItem").value.trim();
+    let version = document.getElementById("recVersion").value.trim();
+    let qty = parseInt(document.getElementById("recQty").value) || 0;
+    let billNumber = document.getElementById("billNumber").value.trim();
+    let supplierName = document.getElementById("supplierName").value.trim();
+    let date = document.getElementById("recDate").value;
+    let remarks = document.getElementById("recRemarks").value.trim();
+    
+    if(!item || !version || qty <= 0 || !date) {
+        alert("Please fill all required fields (Item, Version, Qty, Date)!");
+        return;
+    }
+    let devices = collectDeviceDetails("recDevicesContainer");
+    
+    db.ref("store_received").push({
+        item: item,
+        version: version,
+        qty: qty,
+        billNumber: billNumber,
+        supplierName: supplierName,
+        date: date,
+        remarks: remarks,
+        devices: devices
+    });
+    
+    alert("Purchase / Received Entry Saved Successfully!");
+    document.getElementById("recItem").value = "";
+    document.getElementById("recVersion").value = "";
+    document.getElementById("recQty").value = "";
+    document.getElementById("billNumber").value = "";
+    document.getElementById("supplierName").value = "";
+    document.getElementById("recDate").value = "";
+    document.getElementById("recRemarks").value = "";
+    document.getElementById("recImeiCheck").checked = false;
+    document.getElementById("recDevicesContainer").innerHTML = "";
+}
+
+/* NEW HELPER FUNCTIONS TO PARSE AND PROCESS BULK EXCEL ENTRIES */
+function parseCSVHelper(text) {
+    let lines = text.split(/\r?\n/);
+    let result = [];
+    if(lines.length === 0 || !lines[0]) return result;
+    
+    let headers = lines[0].split(",").map(h => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
+    
+    for(let i = 1; i < lines.length; i++) {
+        if(!lines[i].trim()) continue;
+        let obj = {};
+        let currentline = lines[i].split(",");
+        headers.forEach((h, idx) => {
+            let val = currentline[idx] ? currentline[idx].replace(/^["']|["']$/g, '').trim() : "";
+            obj[h] = val;
+        });
+        result.push(obj);
+    }
+    return result;
+}
+
+function processExcelBulkStockEntry() {
+    let fileInput = document.getElementById("excelBulkStockEntryFile");
+    if(fileInput.files.length === 0) {
+        alert("Please select a valid CSV file first!");
+        return;
+    }
+    let file = fileInput.files[0];
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        let rows = parseCSVHelper(e.target.result);
+        if(rows.length === 0) {
+            alert("No entries found or bad structure. Kindly inspect headers!");
+            return;
+        }
+        
+        let count = 0;
+        rows.forEach(r => {
+            let item = r.item || "";
+            let version = r.version || "";
+            let qty = parseInt(r.qty) || 0;
+            let date = r.date || new Date().toISOString().split('T')[0];
+            let remarks = r.remarks || "";
+            
+            if(item && version && qty > 0) {
+                db.ref("store_entries").push({
+                    item: item.trim(),
+                    version: version.trim(),
+                    qty: qty,
+                    date: date,
+                    remarks: remarks.trim(),
+                    devices: []
+                });
+                count++;
+            }
+        });
+        alert(`Successfully uploaded ${count} Stock Entries from file into the Cloud database!`);
+        fileInput.value = "";
+    };
+    reader.readAsText(file);
+}
+
+function processExcelBulkReceived() {
+    let fileInput = document.getElementById("excelBulkReceivedFile");
+    if(fileInput.files.length === 0) {
+        alert("Please select a valid CSV file first!");
+        return;
+    }
+    let file = fileInput.files[0];
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        let rows = parseCSVHelper(e.target.result);
+        if(rows.length === 0) {
+            alert("No logs found or bad CSV format headers!");
+            return;
+        }
+        
+        let count = 0;
+        rows.forEach(r => {
+            let item = r.item || "";
+            let version = r.version || "";
+            let qty = parseInt(r.qty) || 0;
+            let billNumber = r.billnumber || r.bill_no || "";
+            let supplierName = r.suppliername || r.supplier || "";
+            let date = r.date || new Date().toISOString().split('T')[0];
+            let remarks = r.remarks || "";
+            
+            if(item && version && qty > 0) {
+                db.ref("store_received").push({
+                    item: item.trim(),
+                    version: version.trim(),
+                    qty: qty,
+                    billNumber: billNumber.trim(),
+                    supplierName: supplierName.trim(),
+                    date: date,
+                    remarks: remarks.trim(),
+                    devices: []
+                });
+                count++;
+            }
+        });
+        alert(`Successfully uploaded ${count} Purchase/Received entries into the Cloud database!`);
+        fileInput.value = "";
+    };
+    reader.readAsText(file);
+}
+
+function toggleCustomPurposeField() {
+    let selectValue = document.getElementById("issuePurpose").value;
+    let customField = document.getElementById("customIssuePurpose");
+    if(selectValue === "Self") {
+        customField.style.display = "inline-block";
+    } else {
+        customField.style.display = "none";
+        customField.value = "";
+    }
+}
+
+function toggleCustomReturnPurposeField() {
+    let selectValue = document.getElementById("returnPurpose").value;
+    let customField = document.getElementById("customReturnPurpose");
+    if(selectValue === "Self") {
+        customField.style.display = "inline-block";
+    } else {
+        customField.style.display = "none";
+        customField.value = "";
+    }
+}
+
+function handleItemSelectionChange(itemInputId, targetDatalistId) {
+    let itemName = document.getElementById(itemInputId).value.trim();
+    let dl = document.getElementById(targetDatalistId + "DL");
+    if(!dl) return;
+    dl.innerHTML = "";
+    if(!itemName) return;
+    
+    Object.keys(globalCalculatedStock).forEach(key => {
+        let [n, v] = key.split("|||");
+        if(n.toLowerCase() === itemName.toLowerCase()) {
+            dl.innerHTML += `<option value="${v}">`;
+        }
+    });
+}
+
+function handleRowItemSelectionChange(rowId) {
+    let rowObj = document.getElementById(rowId);
+    let itemInput = rowObj.querySelector(".issueItem, .returnItem");
+    let vDL = rowObj.querySelector(".classVersionDL");
+    if(!itemInput || !vDL) return;
+    
+    let itemName = itemInput.value.trim();
+    vDL.innerHTML = "";
+    if(!itemName) return;
+    
+    Object.keys(globalCalculatedStock).forEach(key => {
+        let [n, v] = key.split("|||");
+        if(n.toLowerCase() === itemName.toLowerCase()) {
+            vDL.innerHTML += `<option value="${v}">`;
+        }
+    });
+    
+    if(rowId.startsWith("issueRow_")) {
+        loadRowLiveIMEIs(rowId);
+    }
+}
+
+function formatDateDDMMYYYY(dateStr) {
+    if(!dateStr) return "";
+    let d = new Date(dateStr);
+    if(isNaN(d.getTime())) return dateStr;
+    let day = String(d.getDate()).padStart(2, '0');
+    let month = String(d.getMonth() + 1).padStart(2, '0');
+    let year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+}
+
+function handleDeviceInputsTrigger(qtyIdOrVal, checkId, containerId) {
+    let qtyInput = document.getElementById(qtyIdOrVal);
+    let qty = qtyInput ? (parseInt(qtyInput.value) || 0) : (parseInt(qtyIdOrVal) || 0);
+    let check = document.getElementById(checkId);
+    let container = document.getElementById(containerId);
+    
+    if(!container) return;
+    if(!check || !check.checked || qty <= 0) {
+        container.innerHTML = "";
+        return;
+    }
+    
+    let existingRows = container.querySelectorAll(".device-entry-row").length;
+    if(existingRows === qty) return;
+    
+    let currentDevices = [];
+    container.querySelectorAll(".device-entry-row").forEach(r => {
+        currentDevices.push({
+            serial: r.querySelector(".devSerial").value.trim(),
+            imei1: r.querySelector(".devImei1").value.trim(),
+            imei2: r.querySelector(".devImei2").value.trim()
+        });
+    });
+    
+    container.innerHTML = "";
+    for(let i = 0; i < qty; i++) {
+        let dev = currentDevices[i] || { serial: "", imei1: "", imei2: "" };
+        container.innerHTML += `
+            <div class="device-entry-row" data-index="${i}">
+                <span>#${i+1}</span>
+                <input type="text" class="devSerial" placeholder="Serial No" value="${dev.serial}" required>
+                <input type="text" class="devImei1" placeholder="IMEI 1" value="${dev.imei1}">
+                <input type="text" class="devImei2" placeholder="IMEI 2" value="${dev.imei2}">
+            </div>`;
+    }
+}
+
+function importBulkImeisFromExcel(qtyIdOrVal, checkId, containerId, fileInput) {
+    let file = fileInput.files[0];
+    if(!file) return;
+    
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        let text = e.target.result;
+        let lines = text.split(/\r?\n/);
+        let deviceList = [];
+        
+        for(let i=0; i<lines.length; i++) {
+            let ln = lines[i].trim();
+            if(!ln) continue;
+            let parts = ln.split(",");
+            let s = parts[0] ? parts[0].replace(/^["']|["']$/g, '').trim() : "";
+            let im1 = parts[1] ? parts[1].replace(/^["']|["']$/g, '').trim() : "";
+            let im2 = parts[2] ? parts[2].replace(/^["']|["']$/g, '').trim() : "";
+            
+            if(s.toLowerCase() === "serialno" || s.toLowerCase() === "serial" || s.toLowerCase() === "serial number") {
+                continue; 
+            }
+            if(s) {
+                deviceList.push({ serial: s, imei1: im1, imei2: im2 });
+            }
+        }
+        
+        if(deviceList.length === 0) {
+            alert("No valid rows matched inside Excel/CSV file!");
+            return;
+        }
+        
+        let qtyInput = document.getElementById(qtyIdOrVal);
+        if(qtyInput) {
+            qtyInput.value = deviceList.length;
+        }
+        
+        let check = document.getElementById(checkId);
+        if(check) check.checked = true;
+        
+        let container = document.getElementById(containerId);
+        container.innerHTML = "";
+        
+        deviceList.forEach((dev, i) => {
+            container.innerHTML += `
+                <div class="device-entry-row" data-index="${i}">
+                    <span>#${i+1}</span>
+                    <input type="text" class="devSerial" placeholder="Serial No" value="${dev.serial}" required>
+                    <input type="text" class="devImei1" placeholder="IMEI 1" value="${dev.imei1}">
+                    <input type="text" class="devImei2" placeholder="IMEI 2" value="${dev.imei2}">
+                </div>`;
+        });
+        
+        alert(`Successfully imported ${deviceList.length} serials/IMEIs! You can now fill out the remaining form details and save.`);
+        fileInput.value = "";
+    };
+    reader.readAsText(file);
+}
+
+function collectDeviceDetails(containerId) {
+    let arr = [];
+    let container = document.getElementById(containerId);
+    if(!container) return arr;
+    container.querySelectorAll(".device-entry-row").forEach(r => {
+        let s = r.querySelector(".devSerial").value.trim();
+        let i1 = r.querySelector(".devImei1").value.trim();
+        let i2 = r.querySelector(".devImei2").value.trim();
+        if(s) arr.push({ serial: s, imei1: i1, imei2: i2 });
+    });
+    return arr;
+}
+
+function getLiveStockPool(targetItem, targetVersion) {
+    let pool = [];
+    const addInward = (dataObj) => {
+        Object.values(dataObj).forEach(x => {
+            if(x.item === targetItem && x.version === targetVersion && x.devices) {
+                x.devices.forEach(d => {
+                    if(d.serial && !pool.some(p => p.serial === d.serial)) {
+                        pool.push({ serial: d.serial, imei1: d.imei1 || '', imei2: d.imei2 || '' });
+                    }
+                });
+            }
+        });
+    };
+    addInward(entryData);
+    addInward(receivedData);
+    
+    Object.values(issueData).forEach(x => {
+        if(x.item === targetItem && x.version === targetVersion && x.devices) {
+            x.devices.forEach(d => {
+                pool = pool.filter(p => p.serial !== d.serial);
+            });
+        }
+    });
+    
+    Object.values(returnData).forEach(x => {
+        if(x.item === targetItem && x.version === targetVersion && x.status === "Ok" && x.devices) {
+            x.devices.forEach(d => {
+                if(d.serial && !pool.some(p => p.serial === d.serial)) {
+                    pool.push({ serial: d.serial, imei1: d.imei1 || '', imei2: d.imei2 || '' });
+                }
+            });
+        }
+    });
+    return pool;
+}
+
+function isDeviceReturned(serial) {
+    if(!serial) return false;
+    let isRet = false;
+    Object.values(returnData).forEach(x => {
+        if(x.status === "Ok" && x.devices) {
+            x.devices.forEach(d => {
+                if(d.serial && d.serial.trim().toLowerCase() === serial.trim().toLowerCase()) isRet = true;
+            });
+        }
+    });
+    return isRet;
+}
+
+function viewStockCategoryLogs(category, itemName, version) {
+    let body = document.getElementById("modalBody");
+    let title = document.getElementById("modalTitle");
+    body.innerHTML = "";
+    let dataset = [];
+    let headers = [];
+    
+    if(category === 'entry') {
+        title.innerText = `Stock Entry Logs: ${itemName} (${version})`;
+        headers = ["Sr.No", "Qty", "Date", "Remarks"];
+        dataset = Object.values(entryData).filter(x => x.item === itemName && x.version === version);
+    } else if(category === 'received') {
+        title.innerText = `Purchase / Received Logs: ${itemName} (${version})`;
+        headers = ["Sr.No", "Qty", "Bill No", "Supplier", "Date", "Remarks"];
+        dataset = Object.values(receivedData).filter(x => x.item === itemName && x.version === version);
+    } else if(category === 'issue') {
+        title.innerText = `Issued Logs: ${itemName} (${version})`;
+        headers = ["Sr.No", "Qty", "Person", "Party", "Location", "Purpose", "Date", "Remarks"];
+        dataset = Object.values(issueData).filter(x => x.item === itemName && x.version === version);
+    } else if(category === 'return') {
+        title.innerText = `Returned Logs: ${itemName} (${version})`;
+        headers = ["Sr.No", "Qty", "Person", "Party", "Location", "Purpose", "Status", "Date", "Remarks"];
+        dataset = Object.values(returnData).filter(x => x.item === itemName && x.version === version);
+    }
+    
+    if(dataset.length === 0) {
+        body.innerHTML = "<p style='color:red;font-weight:bold;padding:10px;'>No direct tracking log segments found under this category.</p>";
+    } else {
+        let tableHtml = `<table><thead><tr>`;
+        headers.forEach(h => tableHtml += `<th>${h}</th>`);
+        tableHtml += `</tr></thead><tbody>`;
+        
+        dataset.forEach((item, idx) => {
+            let formattedDate = formatDateDDMMYYYY(item.date);
+            tableHtml += `<tr><td>${idx+1}</td><td><strong>${item.qty}</strong></td>`;
+            if(category === 'entry') {
+                tableHtml += `<td>${formattedDate}</td><td>${item.remarks || '-'}</td>`;
+            } else if(category === 'received') {
+                tableHtml += `<td>${item.billNumber || '-'}</td><td>${item.supplierName || '-'}</td><td>${formattedDate}</td><td>${item.remarks || '-'}</td>`;
+            } else if(category === 'issue') {
+                tableHtml += `<td>${item.person || '-'}</td><td>${item.party || '-'}</td><td>${item.location || '-'}</td><td>${item.purpose || '-'}</td><td>${formattedDate}</td><td>${item.remarks || '-'}</td>`;
+            } else if(category === 'return') {
+                tableHtml += `<td>${item.person || '-'}</td><td>${item.party || '-'}</td><td>${item.location || '-'}</td><td>${item.purpose || '-'}</td><td>${item.status}</td><td>${formattedDate}</td><td>${item.remarks || '-'}</td>`;
+            }
+            tableHtml += `</tr>`;
+        });
+        tableHtml += `</tbody></table>`;
+        body.innerHTML = tableHtml;
+    }
+    document.getElementById("detailsModal").style.display = "block";
+}
+
+function addIssueRow() {
+    issueRowCount++;
+    let container = document.getElementById("issueRowsContainer");
+    let rowId = `issueRow_${issueRowCount}`;
+    let html = `
+        <div class="dynamic-item-row" id="${rowId}">
+            <button class="remove-row-btn" onclick="removeDynamicRow('${rowId}')">X</button>
+            <strong>Item Category Match:</strong><br>
+            <input type="text" class="issueItem" list="itemList" placeholder="Item Name" onchange="handleRowItemSelectionChange('${rowId}')">
+            <input type="text" class="issueVersion" list="${rowId}_vDL" placeholder="Version" onchange="loadRowLiveIMEIs('${rowId}')" onkeyup="loadRowLiveIMEIs('${rowId}')">
+            <datalist id="${rowId}_vDL" class="classVersionDL"></datalist>
+            <input type="number" class="issueQty" placeholder="Issue Qty">
+            <div style="margin:10px 4px; font-weight:bold; color:#002b5c;">
+                 Select Available Serial/IMEI from Live Stock:
+                <div class="live-imei-box classLiveContainer">
+                    <p style="color:#888; font-style:italic; padding:5px;">Please select Item Name and Version first...</p>
+                </div>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+}
+
+function loadRowLiveIMEIs(rowId) {
+    let rowObj = document.getElementById(rowId);
+    let item = rowObj.querySelector(".issueItem").value.trim();
+    let version = rowObj.querySelector(".issueVersion").value.trim();
+    let container = rowObj.querySelector(".classLiveContainer");
+    if(!item || !version) {
+        container.innerHTML = `<p style="color:#888; font-style:italic; padding:5px;">Please select Item Name and Version first...</p>`;
+        return;
+    }
+    let availablePool = getLiveStockPool(item, version);
+    if(availablePool.length === 0) {
+        container.innerHTML = `<p style="color:red; font-style:italic; padding:5px;">No active serialized stock available in store!</p>`;
+        return;
+    }
+    container.innerHTML = "";
+    availablePool.forEach((p, idx) => {
+        container.innerHTML += `
+            <label class="live-imei-item">
+                <input type="checkbox" class="issue-imei-cb" value="${p.serial}" data-imei1="${p.imei1}" data-imei2="${p.imei2}">
+                <span><strong>S/N:</strong> ${p.serial} ${p.imei1?`| <strong>I1:</strong> ${p.imei1}`:''} ${p.imei2?`| <strong>I2:</strong> ${p.imei2}`:''}</span>
+            </label>
+        `;
+    });
+}
+
+function saveGlobalIssues() {
+    let person = document.getElementById("issuePerson").value.trim();
+    let party = document.getElementById("issueParty").value.trim();
+    let location = document.getElementById("issueLocation").value.trim();
+    let purposeSelect = document.getElementById("issuePurpose").value;
+    let purpose = purposeSelect === "Self" ? document.getElementById("customIssuePurpose").value.trim() : purposeSelect;
+    let date = document.getElementById("issueDate").value;
+    let remarks = document.getElementById("issueRemarks").value.trim();
+    
+    if(!person || !party || !purpose || !date) {
+        alert("Please map all general workflow parameters (Person, Party, Purpose, Date)!");
+        return;
+    }
+    
+    let rows = document.querySelectorAll("#issueRowsContainer .dynamic-item-row");
+    if(rows.length === 0) {
+        alert("Please configure at least one item mapping!");
+        return;
+    }
+    
+    let validLogs = [];
+    let hasError = false;
+    let errorMessage = "";
+    
+    rows.forEach(row => {
+        if(hasError) return;
+        let item = row.querySelector(".issueItem").value.trim();
+        let version = row.querySelector(".issueVersion").value.trim();
+        let qty = parseInt(row.querySelector(".issueQty").value) || 0;
+        
+        if(!item || !version || qty <= 0) {
+            hasError = true;
+            errorMessage = "Please enter valid configurations and quantities!";
+            return;
+        }
+        
+        let stockKey = item + "|||" + version;
+        let availableStock = globalCalculatedStock[stockKey] || 0;
+        if (qty > availableStock) {
+            hasError = true;
+            errorMessage = `Error: Deficit Stock! "${item} (${version})" only has ${availableStock} units left.`;
+            return;
+        }
+        
+        let devices = [];
+        let checkboxes = row.querySelectorAll(".issue-imei-cb:checked");
+        checkboxes.forEach(cb => {
+            devices.push({
+                serial: cb.value,
+                imei1: cb.getAttribute("data-imei1") || "",
+                imei2: cb.getAttribute("data-imei2") || ""
+            });
+        });
+        
+        validLogs.push({ item, version, qty, person, party, location, purpose, date, remarks, devices });
+    });
+    
+    if(hasError) {
+        alert(errorMessage);
+        return;
+    }
+    
+    validLogs.forEach(log => db.ref("store_issues").push(log));
+    alert("Issues Saved Successfully!");
+    
+    document.getElementById("issuePerson").value = "";
+    document.getElementById("issueParty").value = "";
+    document.getElementById("issueLocation").value = "";
+    document.getElementById("issuePurpose").value = "";
+    document.getElementById("customIssuePurpose").value = "";
+    document.getElementById("customIssuePurpose").style.display = "none";
+    document.getElementById("issueRemarks").value = "";
+    document.getElementById("issueRowsContainer").innerHTML = "";
+    addIssueRow();
+}
+
+function addReturnRow() {
+    returnRowCount++;
+    let container = document.getElementById("returnRowsContainer");
+    let rowId = `returnRow_${returnRowCount}`;
+    let html = `
+        <div class="dynamic-item-row" id="${rowId}">
+            <button class="remove-row-btn" onclick="removeDynamicRow('${rowId}')">X</button>
+            <strong>Return Log Details:</strong><br>
+            <input type="text" class="returnItem" list="itemList" placeholder="Item Name" onchange="handleRowItemSelectionChange('${rowId}')">
+            <input type="text" class="returnVersion" list="${rowId}_vDL" placeholder="Version">
+            <datalist id="${rowId}_vDL" class="classVersionDL"></datalist>
+            <input type="number" class="returnQty" placeholder="Qty" oninput="handleDeviceInputsTrigger('${rowId}_qty', '${rowId}_check', '${rowId}_container')" id="${rowId}_qty">
+            <br>
+            <label class="imei-toggle-wrap">
+                <input type="checkbox" id="${rowId}_check" onchange="handleDeviceInputsTrigger('${rowId}_qty', '${rowId}_check', '${rowId}_container')"> 
+                Enter Return Device Details (Serial/IMEI)
+            </label>
+            <div id="${rowId}_container" style="margin-top:10px"></div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+}
+
+function saveGlobalReturns() {
+    let person = document.getElementById("returnPerson").value.trim();
+    let party = document.getElementById("returnParty").value.trim();
+    let location = document.getElementById("returnLocation").value.trim();
+    let purposeSelect = document.getElementById("returnPurpose").value;
+    let purpose = purposeSelect === "Self" ? document.getElementById("customReturnPurpose").value.trim() : purposeSelect;
+    let status = document.getElementById("returnStatus").value;
+    let date = document.getElementById("returnDate").value;
+    let remarks = document.getElementById("returnRemarks").value.trim();
+    
+    if(!person || !party || !purpose || !date) {
+        alert("Please set general metadata validation tags!");
+        return;
+    }
+    
+    let rows = document.querySelectorAll("#returnRowsContainer .dynamic-item-row");
+    if(rows.length === 0) {
+        alert("Please define at least one active payload!");
+        return;
+    }
+    
+    let validLogs = [];
+    let hasError = false;
+    
+    rows.forEach(row => {
+        if(hasError) return;
+        let item = row.querySelector(".returnItem").value.trim();
+        let version = row.querySelector(".returnVersion").value.trim();
+        let qtyField = row.querySelector(".returnQty");
+        let qty = parseInt(qtyField.value) || 0;
+        let rId = row.id;
+        
+        if(!item || !version || qty <= 0) {
+            hasError = true;
+            return;
+        }
+        let devices = collectDeviceDetails(`${rId}_container`);
+        validLogs.push({ item, version, qty, person, party, location, purpose, status, date, remarks, devices });
+    });
+    
+    if(hasError) {
+        alert("Please fill all items data matrix arrays properly!");
+        return;
+    }
+    
+    validLogs.forEach(log => db.ref("store_returns").push(log));
+    alert("Returns Saved Successfully!");
+    
+    document.getElementById("returnPerson").value = "";
+    document.getElementById("returnParty").value = "";
+    document.getElementById("returnLocation").value = "";
+    document.getElementById("returnPurpose").value = "";
+    document.getElementById("customReturnPurpose").value = "";
+    document.getElementById("customReturnPurpose").style.display = "none";
+    document.getElementById("returnRemarks").value = "";
+    document.getElementById("returnRowsContainer").innerHTML = "";
+    addReturnRow();
+}
+
+function removeDynamicRow(rowId) {
+    let r = document.getElementById(rowId);
+    if(r) r.remove();
+}
+
+function buildItemMaster() {
+    let items = new Set(), parties = new Set(), locations = new Set();
+    const ex = o => Object.values(o).forEach(x => {
+        if(x.item) items.add(x.item.trim());
+        if(x.party) parties.add(x.party.trim());
+        if(x.location) locations.add(x.location.trim());
+    });
+    ex(entryData); ex(receivedData); ex(issueData); ex(returnData);
+    
+    let iDL = document.getElementById("itemList"); iDL.innerHTML = "";
+    items.forEach(x => iDL.innerHTML += `<option value="${x}">`);
+    
+    let pDL = document.getElementById("partyList"); pDL.innerHTML = "";
+    parties.forEach(x => pDL.innerHTML += `<option value="${x}">`);
+    
+    let lDL = document.getElementById("locationList"); lDL.innerHTML = "";
+    locations.forEach(x => lDL.innerHTML += `<option value="${x}">`);
+}
+
+function renderTables() {
+    let rBody = document.querySelector("#reportTable tbody");
+    rBody.innerHTML = "";
+    let idx = 0;
+    Object.keys(globalCalculatedStock).sort().forEach(key => {
+        let [n, v] = key.split("|||");
+        let e = Object.values(entryData).filter(x => x.item === n && x.version === v).reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let p = Object.values(receivedData).filter(x => x.item === n && x.version === v).reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let i = Object.values(issueData).filter(x => x.item === n && x.version === v).reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let r = Object.values(returnData).filter(x => x.item === n && x.version === v && x.status === "Ok").reduce((a, b) => a + (parseInt(b.qty) || 0), 0);
+        let bal = globalCalculatedStock[key];
+        
+        let allDates = [];
+        const colDates = o => Object.values(o).filter(x => x.item === n && x.version === v && x.date).forEach(x => allDates.push(new Date(x.date)));
+        colDates(entryData); colDates(receivedData); colDates(issueData); colDates(returnData);
+        let lastUp = "-";
+        if(allDates.length > 0) {
+            let maxD = new Date(Math.max.apply(null, allDates));
+            lastUp = formatDateDDMMYYYY(maxD.toISOString().split("T")[0]);
+        }
+        
+        idx++;
+        rBody.innerHTML += `<tr>
+            <td>${idx}</td>
+            <td><span style="color:#002b5c; font-weight:bold;">${n}</span></td>
+            <td>${v}</td>
+            <td class="clickable-qty" onclick="viewStockCategoryLogs('entry','${n.replace(/'/g,"\\'")}', '${v.replace(/'/g,"\\'")}')">${e}</td>
+            <td class="clickable-qty" onclick="viewStockCategoryLogs('received','${n.replace(/'/g,"\\'")}', '${v.replace(/'/g,"\\'")}')">${p}</td>
+            <td class="clickable-qty" onclick="viewStockCategoryLogs('issue','${n.replace(/'/g,"\\'")}', '${v.replace(/'/g,"\\'")}')">${i}</td>
+            <td class="clickable-qty" onclick="viewStockCategoryLogs('return','${n.replace(/'/g,"\\'")}', '${v.replace(/'/g,"\\'")}')">${r}</td>
+            <td><strong style="color:${bal<0?'red':'green'}">${bal}</strong></td>
+            <td><small>${lastUp}</small></td>
+            <td>-</td>
+            <td><button class="detailsBtn" style="padding:4px 8px; font-size:12px;" onclick="viewLiveDevices('${n.replace(/'/g,"\\'")}', '${v.replace(/'/g,"\\'")}')">Live S/N</button></td>
+            <td><button class="editBtn" style="padding:3px 7px; font-size:12px;" onclick="openEditMasterModal('${n.replace(/'/g,"\\'")}', '${v.replace(/'/g,"\\'")}')">Rename</button></td>
+        </tr>`;
+    });
+    
+    let entBody = document.querySelector("#entryTable tbody"); entBody.innerHTML = ""; idx = 0;
+    Object.keys(entryData).forEach(k => {
+        let x = entryData[k]; idx++;
+        entBody.innerHTML += `<tr>
+            <td>${idx}</td><td>${x.item}</td><td>${x.version}</td><td><strong>${x.qty}</strong></td><td>${formatDateDDMMYYYY(x.date)}</td><td>${x.remarks || '-'}</td>
+            <td><button class="detailsBtn" onclick="viewLogDevices('store_entries','${k}')">View (${(x.devices || []).length})</button></td>
+            <td>
+                <button class="editBtn" onclick="openRowEditModal('store_entries','${k}')">Edit</button>
+                <button class="deleteBtn" onclick="deleteRecord('store_entries','${k}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+    
+    let recBody = document.querySelector("#receivedTable tbody"); recBody.innerHTML = ""; idx = 0;
+    Object.keys(receivedData).forEach(k => {
+        let x = receivedData[k]; idx++;
+        recBody.innerHTML += `<tr>
+            <td>${idx}</td><td>${x.item}</td><td>${x.version}</td><td><strong>${x.qty}</strong></td>
+            <td>${x.billNumber || '-'}</td><td>${x.supplierName || '-'}</td><td>${formatDateDDMMYYYY(x.date)}</td>
+            <td><button class="detailsBtn" onclick="viewLogDevices('store_received','${k}')">View (${(x.devices || []).length})</button></td>
+            <td>
+                <button class="editBtn" onclick="openRowEditModal('store_received','${k}')">Edit</button>
+                <button class="deleteBtn" onclick="deleteRecord('store_received','${k}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+    
+    let iBody = document.querySelector("#issueTable tbody"); iBody.innerHTML = ""; idx = 0;
+    Object.keys(issueData).forEach(k => {
+        let x = issueData[k]; idx++;
+        iBody.innerHTML += `<tr>
+            <td>${idx}</td><td>${x.item}</td><td>${x.version}</td><td><strong>${x.qty}</strong></td>
+            <td>${x.person || '-'}</td><td>${x.party || '-'}</td><td>${x.location || '-'}</td>
+            <td><span style="color:purple; font-weight:bold;">${x.purpose || '-'}</span></td><td>${x.remarks || '-'}</td>
+            <td>${formatDateDDMMYYYY(x.date)}</td>
+            <td><button class="detailsBtn" onclick="viewLogDevices('store_issues','${k}')">View (${(x.devices || []).length})</button></td>
+            <td>
+                <button class="editBtn" onclick="openRowEditModal('store_issues','${k}')">Edit</button>
+                <button class="deleteBtn" onclick="deleteRecord('store_issues','${k}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+    
+    let retBody = document.querySelector("#returnTable tbody"); retBody.innerHTML = ""; idx = 0;
+    Object.keys(returnData).forEach(k => {
+        let x = returnData[k]; idx++;
+        retBody.innerHTML += `<tr>
+            <td>${idx}</td><td>${x.item}</td><td>${x.version}</td><td><strong>${x.qty}</strong></td>
+            <td>${x.person || '-'}</td><td>${x.party || '-'}</td><td>${x.location || '-'}</td>
+            <td><span style="color:purple; font-weight:bold;">${x.purpose || '-'}</span></td>
+            <td><span style="color:${x.status==='Ok'?'green':'red'}; font-weight:bold;">${x.status}</span></td>
+            <td>${formatDateDDMMYYYY(x.date)}</td>
+            <td><button class="detailsBtn" onclick="viewLogDevices('store_returns','${k}')">View (${(x.devices || []).length})</button></td>
+            <td>
+                <button class="editBtn" onclick="openRowEditModal('store_returns','${k}')">Edit</button>
+                <button class="deleteBtn" onclick="deleteRecord('store_returns','${k}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function renderSummaryTable() {
+    let body = document.querySelector("#summaryTable tbody");
+    body.innerHTML = "";
+    
+    let nonSerialReturnsMap = {};
+    Object.values(returnData).forEach(r => {
+        if(!r.devices || r.devices.length === 0) {
+            let k = `${r.item.trim()}|||${r.version.trim()}|||${r.party ? r.party.trim() : ''}|||${r.purpose ? r.purpose.trim() : ''}|||${r.status}`;
+            if(r.status === 'Ok') {
+                nonSerialReturnsMap[k] = (nonSerialReturnsMap[k] || 0) + (parseInt(r.qty) || 0);
+            }
+        }
+    });
+
+    let idx = 0;
+    let sortedIssues = Object.values(issueData).sort((a,b) => new Date(b.date) - new Date(a.date));
+    
+    sortedIssues.forEach(x => {
+        let totalQty = parseInt(x.qty) || 0;
+        let overallStatus = `<span class="status-badge status-na">N/A</span>`;
+        let dInfo = "";
+        
+        if(x.devices && x.devices.length > 0) {
+            let trackedReturnedCount = 0;
+            let devLines = [];
+            x.devices.forEach(d => {
+                let ret = isDeviceReturned(d.serial);
+                if(ret) trackedReturnedCount++;
+                devLines.push(`<span style="color:${ret?'green':'red'}; display:block;">• S/N: ${d.serial} [${ret?'Returned In Store':'Outstanding / Party'}]</span>`);
+            });
+            dInfo = devLines.join("");
+            
+            if(trackedReturnedCount === 0) {
+                overallStatus = `<span class="status-badge status-party">Active / Outstanding</span>`;
+            } else if(trackedReturnedCount < x.devices.length) {
+                overallStatus = `<span class="status-badge" style="background-color: orange; color: white;">Partially Returned (${trackedReturnedCount}/${x.devices.length})</span>`;
+            } else {
+                overallStatus = `<span class="status-badge status-returned">Fully Returned</span>`;
+            }
+        } else {
+            let nKey = `${x.item.trim()}|||${x.version.trim()}|||${x.party ? x.party.trim() : ''}|||${x.purpose ? x.purpose.trim() : ''}|||Ok`;
+            let availableReturns = nonSerialReturnsMap[nKey] || 0;
+            let returnedForThisIssue = 0;
+            
+            if(availableReturns > 0) {
+                if(availableReturns >= totalQty) {
+                    returnedForThisIssue = totalQty;
+                    nonSerialReturnsMap[nKey] -= totalQty;
+                } else {
+                    returnedForThisIssue = availableReturns;
+                    nonSerialReturnsMap[nKey] = 0;
+                }
+            }
+            dInfo = `<div style="color:#555; font-style:italic;">No Serial/IMEI logged (Qty tracking)</div>`;
+            if(returnedForThisIssue === 0) {
+                overallStatus = `<span class="status-badge status-party">Active / Outstanding</span>`;
+                dInfo += `<div style="color:red; font-weight:bold; margin-top:4px;">0 of ${totalQty} Returned</div>`;
+            } else if(returnedForThisIssue < totalQty) {
+                overallStatus = `<span class="status-badge" style="background-color: orange; color: white;">Partially Returned (${returnedForThisIssue}/${totalQty})</span>`;
+                dInfo += `<div style="color:orange; font-weight:bold; margin-top:4px;">${returnedForThisIssue} of ${totalQty} Returned</div>`;
+            } else {
+                overallStatus = `<span class="status-badge status-returned">Fully Returned</span>`;
+                dInfo += `<div style="color:green; font-weight:bold; margin-top:4px;">All ${totalQty} Returned</div>`;
+            }
+        }
+        
+        idx++;
+        body.innerHTML += `<tr>
+            <td>${idx}</td>
+            <td>${formatDateDDMMYYYY(x.date)}</td>
+            <td><strong>${x.item}</strong></td>
+            <td>${x.version}</td>
+            <td>${x.qty}</td>
+            <td>${x.party || '-'}</td>
+            <td><span style="color:purple; font-weight:bold;">${x.purpose || '-'}</span></td>
+            <td style="text-align:left; font-size:12px;">${dInfo}</td>
+            <td>${overallStatus}</td>
+        </tr>`;
+    });
+}
+
+function viewLiveDevices(itemName, version) {
+    let pool = getLiveStockPool(itemName, version);
+    let body = document.getElementById("modalBody");
+    document.getElementById("modalTitle").innerText = `Live Serial/IMEIs In Store: ${itemName} (${version})`;
+    body.innerHTML = "";
+    if(pool.length === 0) {
+        body.innerHTML = "<p style='color:red; font-weight:bold;'>No specific serialized devices currently in stock balance!</p>";
+    } else {
+        let h = "<table><thead><tr><th>#</th><th>Serial No</th><th>IMEI 1</th><th>IMEI 2</th></tr></thead><tbody>";
+        pool.forEach((p, idx) => {
+            h += `<tr><td>${idx+1}</td><td><strong>${p.serial}</strong></td><td>${p.imei1 || '-'}</td><td>${p.imei2 || '-'}</td></tr>`;
+        });
+        h += "</tbody></table>";
+        body.innerHTML = h;
+    }
+    document.getElementById("detailsModal").style.display = "block";
+}
+
+function viewLogDevices(node, key) {
+    let record = (node === 'store_entries') ? entryData[key] : (node === 'store_received') ? receivedData[key] : (node === 'store_issues') ? issueData[key] : returnData[key];
+    if(!record) return;
+    
+    let body = document.getElementById("modalBody");
+    document.getElementById("modalTitle").innerText = `Logged Devices: ${record.item} (${record.version})`;
+    body.innerHTML = "";
+    
+    let devList = record.devices || [];
+    if(devList.length === 0) {
+        body.innerHTML = "<p style='padding:10px; font-style:italic; color:#666;'>No specific Device Serial/IMEI details captured inside this transaction node row.</p>";
+    } else {
+        let h = "<table><thead><tr><th>#</th><th>Serial No</th><th>IMEI 1</th><th>IMEI 2</th></tr></thead><tbody>";
+        devList.forEach((d, idx) => {
+            h += `<tr><td>${idx+1}</td><td><strong>${d.serial}</strong></td><td>${d.imei1 || '-'}</td><td>${d.imei2 || '-'}</td></tr>`;
+        });
+        h += "</tbody></table>";
+        body.innerHTML = h;
+    }
+    document.getElementById("detailsModal").style.display = "block";
+}
+
+function deleteRecord(node, key) {
+    let targetObj = (node==='store_entries')?entryData[key]:(node==='store_received')?receivedData[key]:(node==='store_issues')?issueData[key]:returnData[key];
+    if(!targetObj) return;
+    
+    requireSecurePassword(function() {
+        if(confirm("Are you absolutely sure you want to delete this recorded log data?")) {
+            db.ref("deleted_backup").push({
+                node: node,
+                timestamp: firebase.database.ServerValue.TIMESTAMP,
+                data: targetObj
+            }).then(() => {
+                db.ref(`${node}/${k}`).remove();
+                alert("Record deleted globally and backed up securely.");
+            });
+        }
+    });
+}
+
+function restoreData() {
+    requireSecurePassword(function() {
+        db.ref("deleted_backup").once("value", s => {
+            let data = s.val() || {};
+            let keys = Object.keys(data).sort();
+            if(keys.length === 0) {
+                alert("No deleted records available for historical restoration!");
+                return;
+            }
+            let lastK = keys[keys.length - 1];
+            let target = data[lastK];
+            if(confirm(`Do you want to restore last deleted entry into '${target.node}'?`)) {
+                db.ref(target.node).push(target.data);
+                db.ref(`deleted_backup/${lastK}`).remove();
+                alert("Data Node Restored Successfully!");
+            }
+        });
+    });
+}
+
+function openEditMasterModal(item, version) {
+    requireSecurePassword(function() {
+        document.getElementById("oldItemNameHidden").value = item;
+        document.getElementById("oldVersionHidden").value = version;
+        document.getElementById("editModalItemName").value = item;
+        document.getElementById("editModalVersion").value = version;
+        document.getElementById("editMasterModal").style.display = "block";
+    });
+}
+
+function closeEditMasterModal() {
+    document.getElementById("editMasterModal").style.display = "none";
+}
+
+function submitGlobalItemEdit() {
+    let oldN = document.getElementById("oldItemNameHidden").value;
+    let oldV = document.getElementById("oldVersionHidden").value;
+    let newN = document.getElementById("editModalItemName").value.trim();
+    let newV = document.getElementById("editModalVersion").value.trim();
+    
+    if(!newN || !newV) {
+        alert("Names cannot be left blank!");
+        return;
+    }
+    
+    if(confirm("This will perform global updates across all categories. Proceed?")) {
+        const up = (node, dataObj) => {
+            Object.keys(dataObj).forEach(k => {
+                if(dataObj[k].item === oldN && dataObj[k].version === oldV) {
+                    db.ref(`${node}/${k}`).update({ item: newN, version: newV });
+                }
+            });
+        };
+        up("store_entries", entryData);
+        up("store_received", receivedData);
+        up("store_issues", issueData);
+        up("store_returns", returnData);
+        alert("Global Parameters Modifications Applied!");
+        closeEditMasterModal();
+    }
+}
+
+function openRowEditModal(node, key) {
+    requireSecurePassword(function() {
+        let x = (node==='store_entries')?entryData[key]:(node==='store_received')?receivedData[key]:(node==='store_issues')?issueData[key]:returnData[key];
+        if(!x) return;
+        
+        document.getElementById("editNodeHidden").value = node;
+        document.getElementById("editKeyHidden").value = key;
+        let body = document.getElementById("rowEditFormBody");
+        body.innerHTML = "";
+        
+        Object.keys(x).forEach(f => {
+            if(f === 'devices') return;
+            let val = x[f] || "";
+            let type = (f === 'date') ? 'date' : (f === 'qty') ? 'number' : 'text';
+            body.innerHTML += `
+                <div style="margin-bottom:6px;">
+                    <label style="text-transform:capitalize; font-weight:bold; display:block;">${f}:</label>
+                    <input type="${type}" class="modalEditField" data-field="${f}" value="${val}" style="width:95%; padding:6px;">
+                </div>`;
+        });
+        document.getElementById("globalRowEditModal").style.display = "block";
+    });
+}
+
+function closeRowEditModal() {
+    document.getElementById("globalRowEditModal").style.display = "none";
+}
+
+function submitRowDataEdit() {
+    let node = document.getElementById("editNodeHidden").value;
+    let key = document.getElementById("editKeyHidden").value;
+    let upd = {};
+    
+    document.querySelectorAll(".modalEditField").forEach(inp => {
+        let f = inp.getAttribute("data-field");
+        let v = inp.value.trim();
+        if(f === 'qty') v = parseInt(v) || 0;
+        upd[f] = v;
+    });
+    
+    if(confirm("Are you sure you want to save modifications for this item row?")) {
+        db.ref(`${node}/${key}`).update(upd);
+        alert("Transaction row saved successfully!");
+        closeRowEditModal();
+    }
+}
+
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function searchTable(input, tableId) {
+    let txt = input.value.toLowerCase();
+    document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(txt) ? "" : "none";
+    });
+}
+
+function searchSummaryTable(input) {
+    searchTable(input, "summaryTable");
+}
+
+function filterSummaryByPurpose() {
+    let val = document.getElementById("summaryPurposeFilter").value;
+    document.querySelectorAll("#summaryTable tbody tr").forEach(tr => {
+        if(val === "ALL") { tr.style.display = ""; return; }
+        let purpTd = tr.cells[6].innerText.trim();
+        tr.style.display = (purpTd === val) ? "" : "none";
+    });
+}
+
+function filterByDate(tableId, dateColIndex, fromId, toId) {
+    let fromVal = document.getElementById(fromId).value;
+    let toVal = document.getElementById(toId).value;
+    if(!fromVal && !toVal) return;
+    
+    let fDate = fromVal ? new Date(fromVal) : null;
+    let tDate = toVal ? new Date(toVal) : null;
+    if(fDate) fDate.setHours(0,0,0,0);
+    if(tDate) tDate.setHours(23,59,59,999);
+    
+    document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+        let tdText = tr.cells[dateColIndex].innerText.trim();
+        if(!tdText || tdText === "-") { tr.style.display = "none"; return; }
+        let parts = tdText.split("-");
+        let rowDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+        rowDate.setHours(12,0,0,0);
+        
+        let show = true;
+        if(fDate && rowDate < fDate) show = false;
+        if(tDate && rowDate > tDate) show = false;
+        tr.style.display = show ? "" : "none";
+    });
+}
+
+function downloadCSV(tId, fName) {
+    let csv = [];
+    document.querySelectorAll(`#${tId} tr`).forEach(r => {
+        if (r.style.display === "none") return;
+        let rD = [];
+        r.querySelectorAll("td,th").forEach((c, idx) => {
+            let totalCols = r.querySelectorAll("td,th").length;
+            if (r.parentNode.tagName === "TBODY" && idx === totalCols - 1 && tId !== 'summaryTable') return;
+            rD.push('="' + c.innerText.replace(/"/g, '""') + '"');
+        });
+        if (rD.length > 0) csv.push(rD.join(","));
+    });
+    
+    let blob = new Blob([csv.join("\n")], { type: 'text/csv;charset=utf-8;' });
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute("download", fName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+</body>
+</html>
